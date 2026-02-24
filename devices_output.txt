@@ -1,0 +1,8 @@
+﻿Found 3 connected devices:
+  Windows (desktop) ظت windows ظت windows-x64    ظت Microsoft Windows [Version 10.0.19044.3086]
+  Chrome (web)      ظت chrome  ظت web-javascript ظت Google Chrome 143.0.7499.193
+  Edge (web)        ظت edge    ظت web-javascript ظت Microsoft Edge 144.0.3719.92
+
+Run "flutter emulators" to list and start any available device emulators.
+
+If you expected another device to be detected, please run "flutter doctor" to diagnose potential issues. You may also try increasing the time to wait for connected devices with the "--device-timeout" flag. Visit https://flutter.dev/setup/ for troubleshooting tips.

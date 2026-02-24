@@ -1,0 +1,7 @@
+Category,Data type,Collected,Shared,Ephemeral,Required,Collection purposes,Sharing purposes
+Location,Approximate location,Yes,No,No,Yes,App functionality,
+Location,Precise location,Yes,No,No,Yes,App functionality,
+Device or other IDs,Device or other IDs,Yes,Yes,No,Yes,Advertising or marketing,Advertising or marketing
+App activity,App interactions,Yes,Yes,No,Yes,Advertising or marketing;Analytics,Advertising or marketing;Analytics
+App info and performance,Crash logs,Yes,Yes,No,Yes,Analytics,Analytics
+App info and performance,Diagnostics,Yes,Yes,No,Yes,Analytics,Analytics

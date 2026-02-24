@@ -1,0 +1,12 @@
+﻿1 available emulator:
+
+Id            ظت Name          ظت Manufacturer ظت Platform
+
+Flutter_Pixel ظت Flutter Pixel ظت Google       ظت android
+
+To run an emulator, run 'flutter emulators --launch <emulator id>'.
+To create a new emulator, run 'flutter emulators --create [--name xyz]'.
+
+You can find more information on managing emulators at the links below:
+  https://developer.android.com/studio/run/managing-avds
+  https://developer.android.com/studio/command-line/avdmanager

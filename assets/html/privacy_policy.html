@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سياسة الخصوصية - تطبيق رمضان</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.8;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+            padding: 40px;
+        }
+        h1 {
+            color: #0D5D40;
+            font-size: 28px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .subtitle {
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #0D5D40;
+            font-size: 20px;
+            margin-top: 30px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #D4AF37;
+        }
+        h3 {
+            color: #444;
+            font-size: 17px;
+            margin-top: 18px;
+            margin-bottom: 8px;
+        }
+        p {
+            margin-bottom: 12px;
+            text-align: justify;
+        }
+        ul {
+            margin: 10px 30px 15px 0;
+            padding: 0;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+        .highlight {
+            background-color: #f0f7f4;
+            border-right: 4px solid #0D5D40;
+            padding: 15px 20px;
+            border-radius: 0 8px 8px 0;
+            margin: 15px 0;
+        }
+        .contact-box {
+            background: linear-gradient(135deg, #0D5D40, #052419);
+            color: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 25px;
+            text-align: center;
+        }
+        .contact-box a {
+            color: #D4AF37;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .footer {
+            text-align: center;
+            color: #aaa;
+            font-size: 13px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        .app-name {
+            color: #D4AF37;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌙 سياسة الخصوصية</h1>
+        <p class="subtitle">تطبيق <span class="app-name">رمضان</span> — آخر تحديث: ١٠ فبراير ٢٠٢٦</p>
+
+        <p>
+            نحن في تطبيق <span class="app-name">رمضان</span> نقدّر خصوصيتك ونلتزم بحمايتها. توضح سياسة الخصوصية هذه كيفية جمع المعلومات واستخدامها وحمايتها عند استخدامك لتطبيقنا. باستخدامك للتطبيق، فإنك توافق على الممارسات الموضحة أدناه.
+        </p>
+
+        <h2>١. المعلومات التي نجمعها</h2>
+
+        <h3>أ) بيانات الموقع الجغرافي</h3>
+        <p>
+            يطلب التطبيق إذن الوصول إلى موقعك الجغرافي (الدقيق والتقريبي) <strong>لغرض واحد فقط</strong>: حساب مواقيت الصلاة الدقيقة بناءً على موقعك الحالي وتحديد اسم مدينتك.
+        </p>
+        <div class="highlight">
+            <strong>ملاحظة مهمة:</strong> لا يتم تخزين بيانات الموقع على خوادم خارجية ولا مشاركتها مع أي طرف ثالث. تُستخدم بيانات الموقع محلياً فقط على جهازك لحساب أوقات الصلاة.
+        </div>
+
+        <h3>ب) الإشعارات</h3>
+        <p>
+            يطلب التطبيق إذن إرسال الإشعارات لتنبيهك بمواعيد الصلاة (الأذان) وأوقات الإفطار والسحور. يمكنك تعطيل هذه الإشعارات في أي وقت من إعدادات التطبيق أو إعدادات جهازك.
+        </p>
+
+        <h3>ج) التفضيلات المحلية</h3>
+        <p>
+            يحفظ التطبيق إعداداتك وتفضيلاتك (مثل تفعيل/تعطيل صوت الأذان) محلياً على جهازك باستخدام التخزين المحلي (Shared Preferences). هذه البيانات لا تُرسل لأي خادم خارجي.
+        </p>
+
+        <h2>٢. الأذونات المطلوبة</h2>
+        <p>يستخدم التطبيق الأذونات التالية:</p>
+        <ul>
+            <li><strong>الموقع الجغرافي</strong> (ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION): لحساب مواقيت الصلاة بدقة.</li>
+            <li><strong>الإنترنت</strong> (INTERNET): لجلب بيانات مواقيت الصلاة وتشغيل البث المباشر من الحرمين الشريفين وعرض الإعلانات.</li>
+            <li><strong>الإشعارات</strong> (POST_NOTIFICATIONS): لإرسال تنبيهات الصلاة.</li>
+            <li><strong>المنبهات الدقيقة</strong> (SCHEDULE_EXACT_ALARM, USE_EXACT_ALARM): لجدولة إشعارات الصلاة في أوقاتها الدقيقة.</li>
+            <li><strong>إبقاء الجهاز مستيقظاً</strong> (WAKE_LOCK): لضمان تشغيل تنبيهات الصلاة في الوقت المحدد.</li>
+            <li><strong>بدء التشغيل</strong> (RECEIVE_BOOT_COMPLETED): لإعادة جدولة إشعارات الصلاة بعد إعادة تشغيل الجهاز.</li>
+            <li><strong>الاهتزاز</strong> (VIBRATE): للتنبيهات عند دخول وقت الصلاة.</li>
+        </ul>
+
+        <h2>٣. الإعلانات</h2>
+        <p>
+            يستخدم التطبيق خدمة <strong>Unity Ads</strong> لعرض الإعلانات. قد تقوم Unity Ads بجمع بعض البيانات لأغراض عرض الإعلانات المناسبة، وفقاً لسياسة خصوصية Unity الخاصة بهم. يمكنك الاطلاع على سياسة خصوصية Unity من خلال الرابط:
+        </p>
+        <p style="text-align: center;">
+            <a href="https://unity.com/legal/privacy-policy" target="_blank" style="color: #0D5D40; font-weight: bold;">سياسة خصوصية Unity</a>
+        </p>
+
+        <h2>٤. البث المباشر</h2>
+        <p>
+            يوفر التطبيق ميزة البث المباشر من الحرمين الشريفين (المسجد الحرام والمسجد النبوي). يتم جلب روابط البث من مصادر عامة ومتاحة. لا يتم جمع أي بيانات شخصية أثناء مشاهدة البث المباشر.
+        </p>
+
+        <h2>٥. مشاركة البيانات مع أطراف ثالثة</h2>
+        <div class="highlight">
+            <strong>نحن لا نبيع أو نشارك أو نؤجر بياناتك الشخصية لأي طرف ثالث.</strong> الاستثناء الوحيد هو خدمة الإعلانات (Unity Ads) التي قد تجمع بيانات مجهولة الهوية وفقاً لسياستها الخاصة.
+        </div>
+
+        <h2>٦. أمان البيانات</h2>
+        <p>
+            نتخذ إجراءات معقولة لحماية بياناتك. جميع البيانات الشخصية (مثل الموقع والتفضيلات) تُخزن محلياً فقط على جهازك ولا تُرسل إلى خوادمنا. الاتصالات مع الخدمات الخارجية (مواقيت الصلاة، البث المباشر) تتم عبر بروتوكول HTTPS الآمن.
+        </p>
+
+        <h2>٧. خصوصية الأطفال</h2>
+        <p>
+            تطبيقنا مناسب لجميع الأعمار ولا يجمع معلومات شخصية من الأطفال دون سن 13 عاماً بشكل متعمد. إذا كنت والداً أو وصياً وتعتقد أن طفلك قد قدم بيانات شخصية، يرجى التواصل معنا لحذفها.
+        </p>
+
+        <h2>٨. حقوقك</h2>
+        <p>يحق لك:</p>
+        <ul>
+            <li>رفض منح أي إذن (مع العلم أن بعض الميزات قد لا تعمل بدون الأذونات المطلوبة).</li>
+            <li>إلغاء الأذونات الممنوحة في أي وقت من إعدادات جهازك.</li>
+            <li>حذف جميع بيانات التطبيق من إعدادات جهازك.</li>
+            <li>إلغاء تثبيت التطبيق في أي وقت، مما يؤدي لحذف جميع البيانات المحلية.</li>
+        </ul>
+
+        <h2>٩. التغييرات على سياسة الخصوصية</h2>
+        <p>
+            قد نقوم بتحديث سياسة الخصوصية هذه من وقت لآخر. سيتم نشر أي تغييرات على هذه الصفحة مع تحديث تاريخ "آخر تحديث" في أعلاها. ننصحك بمراجعة هذه الصفحة بشكل دوري للاطلاع على أي تحديثات.
+        </p>
+
+        <h2>١٠. التواصل معنا</h2>
+        <p>إذا كانت لديك أي أسئلة أو استفسارات حول سياسة الخصوصية هذه، لا تتردد في التواصل معنا:</p>
+
+        <div class="contact-box">
+            <p>📧 البريد الإلكتروني</p>
+            <p><a href="mailto:s772055335@gmail.com">s772055335@gmail.com</a></p>
+        </div>
+
+        <div class="footer">
+            <p>© ٢٠٢٦ تطبيق رمضان — جميع الحقوق محفوظة</p>
+            <p>هذه السياسة سارية اعتباراً من ١٠ فبراير ٢٠٢٦</p>
+        </div>
+    </div>
+</body>
+</html>

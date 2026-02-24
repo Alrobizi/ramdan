@@ -1,0 +1,32 @@
+﻿On branch main
+Changes not staged for commit:
+  (use "git add/rm <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   android/app/build.gradle.kts
+	modified:   android/app/src/main/AndroidManifest.xml
+	deleted:    android/app/src/main/kotlin/com/example/ramdan/MainActivity.kt
+	deleted:    assets/images/splash.png
+	modified:   ios/Runner.xcodeproj/project.pbxproj
+	modified:   ios/Runner/Info.plist
+	modified:   lib/main.dart
+	modified:   lib/screens/splash_screen.dart
+	modified:   lib/widgets/permission_onboarding_dialog.dart
+	modified:   lib/widgets/privacy_policy_view.dart
+	modified:   linux/CMakeLists.txt
+	modified:   macos/Runner.xcodeproj/project.pbxproj
+	modified:   macos/Runner/Configs/AppInfo.xcconfig
+	modified:   pubspec.yaml
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	android/app/src/main/kotlin/com/alrabizi/
+	connected_devices.txt
+	connected_devices_utf8.txt
+	doctor_final.txt
+	doctor_output.txt
+	emulators_list.txt
+	emulators_utf8.txt
+	status.txt
+	status_utf8.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")

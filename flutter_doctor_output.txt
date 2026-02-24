@@ -1,0 +1,11 @@
+﻿Doctor summary (to see all details, run flutter doctor -v):
+[ظêأ] Flutter (Channel stable, 3.38.4, on Microsoft Windows [Version 10.0.19044.3086], locale en-US)
+[ظêأ] Windows Version (?? 10 Pro 64-bit, 21H2, 2009)
+[!] Android toolchain - develop for Android devices (Android SDK version 36.1.0)
+    X Android SDK location currently contains spaces, which is not supported by the Android SDK as it causes problems with NDK tools. Try moving it from C:\Users\Abdullah pc\AppData\Local\Android\Sdk to a path without spaces.
+[ظêأ] Chrome - develop for the web
+[ظêأ] Visual Studio - develop Windows apps (Visual Studio Community 2026 18.2.1)
+[ظêأ] Connected device (3 available)
+[ظêأ] Network resources
+
+! Doctor found issues in 1 category.

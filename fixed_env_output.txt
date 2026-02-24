@@ -1,0 +1,143 @@
+﻿E:\flutter\bin\;C:\Program Files\Common Files\Oracle\Java\javapath;C:\Program Files\Eclipse Adoptium\jdk-21.0.8.9-hotspot;C:\Program Files\Eclipse Adoptium\jdk-17.0.16.8-hotspot\bin;C:\Program Files\Common Files\Oracle\Java\javapath_target_104638453;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files (x86)\HP\Common\HPDestPlgIn\;C:\Program Files (x86)\HP\HP OCR\DB_Lib\;C:\Program Files\nodejs\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;E:\flutter\bin;C:\Users\Lenovo\AppData\Local\Android\Sdk;C:\Users\Lenovo\AppData\Local\Android\Sdk\platform-tools;C:\Users\Lenovo\AppData\Local\Android\Sdk\emulator;C:\Users\Lenovo\AppData\Local\Android\Sdk\tools;C:\Users\Lenovo\AppData\Local\Android\Sdk\tools\bin;C:\Users\Lenovo\AppData\Local\Android\Sdk\platform-tools;C:\Users\Lenovo\AppData\Local\Android\Sdk\emulator;C:\Users\Lenovo\AppData\Local\Android\Sdk\cmdline-tools\latest\bin;E:\flutter\bin;C:\Program Files\Java\jdk-17\bin;C:\Program Files\dotnet\;C:\Users\Lenovo\gard2\gradle-8.13\bin;C:\Program Files\Git\cmd;C:\Program Files\Go\bin;C:\Users\Lenovo\AppData\Local\Microsoft\WindowsApps;C:\Program Files (x86)\HP\Common\HPDestPlgIn\;C:\Users\Lenovo\AppData\Roaming\npm;C:\Users\Lenovo\AppData\Local\Programs\Windsurf\bin;C:\Users\Lenovo\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\Lenovo\AppData\Local\Programs\Microsoft VS Code Insiders\bin;C:\Users\Lenovo\.dotnet\tools;C:\Program Files\Java\jdk-17\bin;C:\Users\Lenovo\AppData\Local\Programs\Antigravity\bin;C:\Users\Lenovo\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin;C:\Users\Lenovo\go\bin;c:\Users\Lenovo\.antigravity\extensions\ms-python.debugpy-2025.18.0-win32-x64\bundled\scripts\noConfigScripts 
+ Volume in drive E has no label.
+ Volume Serial Number is 7DA6-FAD0
+
+ Directory of E:\
+
+09/11/2024  05:27 PM    <DIR>           £يںëï èں¬
+01/12/2025  09:01 PM    <DIR>          .android
+26/01/2026  11:52 AM    <DIR>          11111111
+13/09/2025  07:02 PM    <DIR>          1111111111111
+03/09/2024  07:25 PM        68,882,798 2024.8.8 (3).rar
+23/02/2021  07:07 PM             1,529 3476-2.jpg
+15/03/2025  12:29 AM    <DIR>          3uToolsV3
+05/06/2024  04:00 AM            91,528 ALI.TTF
+05/05/2025  07:24 PM    <DIR>          AlinmaBank_NEW_Live1_9
+01/05/2025  05:09 PM        40,034,410 AlinmaBank_NEW_Live1_9.rar
+03/11/2024  09:15 PM    <DIR>          AmeryCash6.3
+16/06/2025  08:50 PM    <DIR>          Android Studio
+29/10/2019  10:30 PM            81,220 ArbFONTSDroidArabicKufiBold.ttf
+20/08/2025  09:26 PM    <DIR>          BANK
+20/08/2025  08:50 PM    <DIR>          BANK TOP
+18/03/2021  10:30 PM            11,776 ClassLibrary1.dll
+26/03/2025  08:40 PM    <DIR>          ddwsdciws
+27/01/2026  11:46 AM    <DIR>          flutter
+28/07/2025  09:26 AM     1,749,058,829 flutter_windows_3.32.8-stable.zip
+21/09/2024  04:45 AM           279,040 IBS.dll
+25/11/2024  11:28 PM           129,024 IBSLinkService.dll
+21/02/2023  04:36 AM            34,816 Interop.WIA.dll
+19/10/2024  07:41 PM            18,789 ipcc ios 17.1.X iphone 11 &11 pro & 11 pro max.ipcc
+26/11/2008  08:00 PM           573,440 IrisSkin2.dll
+19/10/2024  07:43 PM    <DIR>          l
+24/06/2025  12:22 PM    <DIR>          LDPlayer
+18/09/2016  09:42 AM            12,800 libzkfpcsharp.dll
+25/01/2026  05:04 PM    <DIR>          mank
+26/09/2012  03:16 AM            49,168 Microsoft.CSharp.dll
+03/03/2010  08:07 PM         1,550,200 Microsoft.Office.Interop.Excel.dll
+07/07/2015  12:51 AM           297,752 Microsoft.QualityTools.Testing.Fakes.dll
+02/03/2021  11:26 PM             3,226 Microsoft.ReportViewer.Common.12.0.0.0.Fakes.fakesconfig
+19/06/2022  08:16 AM         8,741,568 Microsoft.ReportViewer.Common.dll
+16/01/2021  04:38 PM         5,416,128 Microsoft.ReportViewer.DataVisualization.DLL
+19/06/2022  08:16 AM           115,904 Microsoft.ReportViewer.ProcessingObjectModel.DLL
+02/03/2021  11:26 PM            15,002 Microsoft.ReportViewer.WinForms.12.0.0.0.Fakes.fakesconfig
+29/05/2015  09:27 PM           563,392 Microsoft.ReportViewer.WinForms.dll
+21/02/2014  06:28 AM           392,896 Microsoft.SqlServer.Types.dll
+26/09/2012  03:16 AM           141,336 Microsoft.VisualBasic.dll
+18/03/2010  08:15 PM           259,464 Microsoft.VisualBasic.PowerPacks.Vs.dll
+25/11/2024  11:28 PM                14 MicrosoftM.dll
+26/12/2024  06:29 PM    <DIR>          MiniTool Partition Wizard 12
+12/07/2025  04:25 PM    <DIR>          MiniTool ShadowMaker
+26/09/2012  03:16 AM         2,564,592 mscorlib.dll
+17/10/2024  08:56 AM             1,472 MyKey.Private
+17/10/2024  08:56 AM               576 MyKey.Public
+08/07/2025  08:11 PM    <DIR>          newappandroid
+26/07/2025  07:08 PM    <DIR>          newapsabriapk
+18/12/2019  11:32 PM           652,288 Newtonsoft.Json.dll
+07/11/2019  10:56 AM            13,824 Otp.NET.dll
+26/10/2024  08:02 PM            13,824 Otp_NET.dll
+27/05/2020  11:06 AM           581,632 PdfSharp.dll
+19/01/2023  11:01 PM             5,120 Pinvoke.dll
+30/06/2024  06:50 PM           154,112 QRCoder.dll
+08/12/2021  02:02 PM           190,464 RestSharp.dll
+25/11/2024  11:28 PM        11,245,056 SalamCash.exe
+11/12/2024  09:25 AM        20,405,830 SalamCashLive_11_25.sfx.exe
+19/03/2010  02:02 PM           237,392 signtool.exe
+25/11/2024  11:28 PM           507,904 sysrc.dll
+26/09/2012  03:16 AM            93,200 System.Configuration.dll
+26/09/2012  03:16 AM            27,192 System.Data.DataSetExtensions.dll
+26/09/2012  03:16 AM         1,164,272 System.Data.dll
+26/09/2012  03:16 AM           553,496 System.Deployment.dll
+26/09/2012  03:16 AM         2,513,416 System.Design.dll
+26/09/2012  03:16 AM           114,720 System.DirectoryServices.dll
+26/09/2012  03:16 AM         1,442,776 System.dll
+26/09/2012  03:16 AM           189,448 System.Drawing.dll
+26/09/2012  03:16 AM            61,448 System.Management.dll
+26/09/2012  03:16 AM            62,952 System.Net.dll
+31/03/2021  09:18 PM            83,136 System.Net.Http.dll
+26/09/2012  03:16 AM            24,616 System.Net.Http.WebRequest.dll
+30/01/2021  11:45 PM           158,600 System.Net.WebClient.dll
+26/09/2012  03:16 AM         2,652,136 System.Web.dll
+26/09/2012  03:16 AM         1,389,080 System.Web.Extensions.dll
+26/09/2012  03:16 AM           160,800 System.Web.Services.dll
+26/09/2012  03:16 AM         1,507,344 System.Windows.Forms.dll
+26/09/2012  03:16 AM           920,552 System.Xml.dll
+26/09/2012  03:16 AM            43,008 System.Xml.Linq.dll
+17/11/2024  09:30 AM        17,376,769 TamkeenPay_09_27 (1).exe
+17/10/2024  07:22 PM    <DIR>          Tenorshare
+14/09/2025  07:43 PM    <DIR>          UNM_Agents_10082025
+14/08/2025  03:47 PM        23,038,997 UNM_Agents_10082025.zip
+25/11/2024  11:28 PM           226,304 UpdateSys.exe
+05/12/2016  03:29 AM         2,426,880 wininet.dll
+29/05/2025  04:04 PM    <DIR>          ںéںëêںک
+03/01/2026  05:04 PM    <DIR>          ںé «ï©ï
+16/03/2025  12:58 AM    <DIR>          ںé¨ى ï
+12/04/2025  05:37 PM        24,131,626 ںé¨ى ï.rar
+02/10/2025  09:03 PM    <DIR>          ںé¬ è، ںéêي¥§،
+07/12/2024  08:37 AM    <DIR>          ںéêي¥§،
+19/11/2024  04:28 PM    <DIR>          ںéëâںê ںé¤§ï§ 2024
+22/06/2025  09:56 AM    <DIR>           ë §يé
+29/09/2025  05:22 PM    <DIR>           ë §يé 1
+14/12/2024  11:15 AM    <DIR>           ë §يé  ëè
+06/12/2025  05:14 PM    <DIR>           ë §يé ¤§ï§
+27/01/2026  06:10 PM    <DIR>           ëè ںéںëêںک
+03/01/2026  05:03 PM    <DIR>           ëè ںé «ï©ï
+30/05/2025  04:14 PM    <DIR>           ëè ںéçلï م¢م¢م¢م¢م¢م¢م¢م¢م¢م¢م¢م¢م¢ï
+06/12/2025  05:05 PM    <DIR>           ëè  ë §يé
+22/06/2025  10:03 AM    <DIR>           ëè  ë §يé 2
+09/11/2024  05:24 PM        29,673,945 £يںëï èں¬.zip
+15/01/2026  11:15 AM    <DIR>          ¤§ï§ ںéëâںê
+27/12/2025  06:51 PM       361,400,949 ¤§ï§ ںéëâںê.rar
+26/03/2025  09:34 PM    <DIR>          §ں§ï،
+25/02/2025  09:55 AM    <DIR>          §ں§ïى
+29/12/2024  07:58 PM    <DIR>          مںê©ï
+05/12/2024  07:52 PM    <DIR>          ê¤é§ ¤§ï§
+13/03/2025  04:22 PM    <DIR>          ê¤é§ ¤§ï§ (10)
+26/03/2025  08:51 PM    <DIR>          ê¤é§ ¤§ï§ (11)
+12/04/2025  10:11 AM    <DIR>          ê¤é§ ¤§ï§ (12)
+14/09/2025  09:07 AM    <DIR>          ê¤é§ ¤§ï§ (13)
+22/03/2025  09:27 PM    <DIR>          ê¤é§ ¤§ï§ (2)
+10/12/2024  12:06 PM    <DIR>          ê¤é§ ¤§ï§ (3)
+29/12/2025  06:12 PM    <DIR>          ê¤é§ ¤§ï§ (4)
+30/12/2024  11:47 AM    <DIR>          ê¤é§ ¤§ï§ (5)
+14/09/2025  10:13 AM    <DIR>          ê¤é§ ¤§ï§ (6)
+11/09/2025  04:08 PM    <DIR>          ê¤é§ ¤§ï§ (7)
+11/02/2025  11:21 AM    <DIR>          ê¤é§ ¤§ï§ (8)
+11/02/2025  11:39 AM    <DIR>          ê¤é§ ¤§ï§ (9)
+10/09/2025  10:19 PM    <DIR>          ê¤é§ ¤§ï§ ?(19)?
+08/01/2026  11:52 AM    <DIR>          êھںêëى
+20/05/2025  05:49 PM    <DIR>          êéه ںé¢ëھïéں¢
+13/09/2025  10:49 PM    <DIR>          ë«¦، ¤§ï§
+19/11/2024  04:29 PM        73,040,266 ëâںê ںé¬©è، ںéë«¦، 3.5.rar
+31/10/2024  05:46 PM    <DIR>          ىي«¢ يèéںïë¢ ¬©èں¢3.5
+              67 File(s)  2,457,808,063 bytes
+              58 Dir(s)  325,138,059,264 bytes free
+E:\flutter\bin\flutter
+E:\flutter\bin\flutter.bat
+Found 3 connected devices:
+  Windows (desktop) â€¢ windows â€¢ windows-x64    â€¢ Microsoft Windows [Version 10.0.19045.4412]
+  Chrome (web)      â€¢ chrome  â€¢ web-javascript â€¢ Google Chrome 144.0.7559.61
+  Edge (web)        â€¢ edge    â€¢ web-javascript â€¢ Microsoft Edge 144.0.3719.92
+
+Run "flutter emulators" to list and start any available device emulators.
+
+If you expected another device to be detected, please run "flutter doctor" to diagnose potential issues. You may also try increasing the time to wait for connected devices with the "--device-timeout" flag. Visit https://flutter.dev/setup/ for troubleshooting tips.

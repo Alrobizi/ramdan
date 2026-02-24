@@ -1,0 +1,20 @@
+﻿git : remote: Repository not 
+found.
+At line:1 char:1
++ git ls-remote https://githu
+b.com/Alrobizi/ramdan.git 
+2>&1 | Out-File  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~
+    + CategoryInfo           
+   : NotSpecified: (remote:  
+   Repository not found.:S   
+ tring) [], RemoteExcepti    
+on
+    + FullyQualifiedErrorId  
+   : NativeCommandError
+ 
+fatal: repository 'https://gi
+thub.com/Alrobizi/ramdan.git/
+' not found

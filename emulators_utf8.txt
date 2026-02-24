@@ -1,0 +1,15 @@
+﻿4 available emulators:
+
+Id         • Name         • Manufacturer • Platform
+
+Pixel_6a   • Pixel 6a     • Google       • android
+Pixel_6a_2 • Pixel 6a (2) • Google       • android
+Pixel_9_2  • Pixel 9 (2)  • Google       • android
+Pixel_9a   • Pixel 9a     • Google       • android
+
+To run an emulator, run 'flutter emulators --launch <emulator id>'.
+To create a new emulator, run 'flutter emulators --create [--name xyz]'.
+
+You can find more information on managing emulators at the links below:
+  https://developer.android.com/studio/run/managing-avds
+  https://developer.android.com/studio/command-line/avdmanager
