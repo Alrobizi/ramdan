@@ -13,10 +13,10 @@ class BannerService {
 
   static final BannerService instance = BannerService._();
 
-  /// رابط ملف قائمة البانرات على GitHub.
+  /// رابط ملف قائمة البانرات العام (GitHub Pages على مستودع ramdan-banners).
   /// إذا نقلت الملف إلى مكان آخر، عدّل هذا الرابط فقط.
   static const String configUrl =
-      'https://raw.githubusercontent.com/Alrobizi/ramdan/main/banners.json';
+      'https://alrobizi.github.io/ramdan-banners/banners.json';
 
   /// صور محلية احتياطية تُعرض عند عدم توفر الإنترنت أو فشل التحميل.
   static const List<String> fallbackAssets = [
