@@ -1,8 +1,14 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
-import 'package:smooth_page_indicator/smooth_page_indicator.dart';
+import 'package:ramdan/services/banner_service.dart';
 import 'package:ramdan/theme/app_theme.dart';
+import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
+/// خلفية سلايدر البانرات.
+///
+/// تُدار الصور من [BannerService] (كاش محلي ← شبكة ← صور احتياطية)،
+/// ويمكن تحديثها عن بُعد من صفحة «مدير البانر» دون إعادة نشر التطبيق.
 class ImageSliderBackground extends StatefulWidget {
   final double? height;
   const ImageSliderBackground({super.key, this.height});
@@ -13,16 +19,69 @@ class ImageSliderBackground extends StatefulWidget {
 
 class _ImageSliderBackgroundState extends State<ImageSliderBackground> {
   int _currentIndex = 0;
-  final List<String> _images = [
-    'assets/images/92ba20246f2f364e6907972eaac0150a.webp',
-    'assets/images/fgs.webp',
-    'assets/images/Gemini_Generated_Image_x5ij0qx5ij0qx5ij.png',
-    'assets/images/Gemini_Generated_Image_y2whwmy2whwmy2wh.png',
-    'assets/images/htgh.webp',
-  ];
+  List<String> _images = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadImages();
+  }
+
+  Future<void> _loadImages() async {
+    // 1) قائمة فورية من الكاش المحلي أو الصور الاحتياطية.
+    final cached = await BannerService.instance.loadBanners();
+    if (!mounted) return;
+    setState(() => _images = cached);
+
+    // 2) تحديث من الشبكة في الخلفية عند توفر قائمة أحدث.
+    final fresh = await BannerService.instance.refreshFromNetwork();
+    if (fresh.isNotEmpty && !listEquals(fresh, _images) && mounted) {
+      setState(() {
+        _images = fresh;
+        if (_currentIndex >= fresh.length) _currentIndex = 0;
+      });
+    }
+  }
+
+  bool listEquals(List<String> a, List<String> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  Widget _buildImage(String path) {
+    if (BannerService.isNetwork(path)) {
+      return CachedNetworkImage(
+        imageUrl: path,
+        fit: BoxFit.cover,
+        fadeInDuration: const Duration(milliseconds: 300),
+        placeholder: (c, _) => Container(
+          color: AppTheme.primaryEmerald.withValues(alpha: 0.1),
+        ),
+        errorWidget: (c, _, __) => Container(
+          color: AppTheme.primaryEmerald.withValues(alpha: 0.2),
+        ),
+      );
+    }
+    return Image.asset(
+      path,
+      fit: BoxFit.cover,
+      errorBuilder: (c, e, s) => Container(
+        color: AppTheme.primaryEmerald.withValues(alpha: 0.2),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (_images.isEmpty) {
+      return Container(
+        color: AppTheme.primaryEmerald.withValues(alpha: 0.1),
+      );
+    }
+
     return LayoutBuilder(
       builder: (context, constraints) {
         // If height is provided use it, otherwise use available max height if known, else default
@@ -39,7 +98,7 @@ class _ImageSliderBackgroundState extends State<ImageSliderBackground> {
               options: CarouselOptions(
                 height: effectiveHeight,
                 viewportFraction: 1.0,
-                autoPlay: true,
+                autoPlay: _images.length > 1,
                 autoPlayInterval: const Duration(seconds: 5),
                 onPageChanged: (index, reason) {
                   setState(() {
@@ -56,15 +115,7 @@ class _ImageSliderBackgroundState extends State<ImageSliderBackground> {
                     children: [
                       Opacity(
                         opacity: 0.5, // "Transparency 50%" as requested
-                        child: Image.asset(
-                          path,
-                          fit: BoxFit.cover,
-                          errorBuilder: (c, e, s) => Container(
-                            color: AppTheme.primaryEmerald.withValues(
-                              alpha: 0.2,
-                            ),
-                          ),
-                        ),
+                        child: _buildImage(path),
                       ),
                       // Gradient Overlay
                       Container(
@@ -85,19 +136,20 @@ class _ImageSliderBackgroundState extends State<ImageSliderBackground> {
               }).toList(),
             ),
 
-            Positioned(
-              bottom: 15,
-              child: AnimatedSmoothIndicator(
-                activeIndex: _currentIndex,
-                count: _images.length,
-                effect: const ExpandingDotsEffect(
-                  dotHeight: 6,
-                  dotWidth: 6,
-                  activeDotColor: AppTheme.primaryEmerald,
-                  dotColor: AppTheme.textGrey,
+            if (_images.length > 1)
+              Positioned(
+                bottom: 15,
+                child: AnimatedSmoothIndicator(
+                  activeIndex: _currentIndex,
+                  count: _images.length,
+                  effect: const ExpandingDotsEffect(
+                    dotHeight: 6,
+                    dotWidth: 6,
+                    activeDotColor: AppTheme.primaryEmerald,
+                    dotColor: AppTheme.textGrey,
+                  ),
                 ),
               ),
-            ),
           ],
         );
       },
