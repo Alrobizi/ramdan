@@ -34,9 +34,11 @@ class AdhanNotificationService {
     // تهيئة المنطقة الزمنية
     tz_data.initializeTimeZones();
 
-    // إعدادات Android
+    // إعدادات Android — الأيقونة يجب أن تكون أيقونة التطبيق
+    // (launcher_icon مولّدة من assets/images/ico.png عبر flutter_launcher_icons)
+    // وليس ic_launcher الافتراضي (شعار Flutter)
     const AndroidInitializationSettings androidSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+        AndroidInitializationSettings('@mipmap/launcher_icon');
 
     // إعدادات iOS
     const DarwinInitializationSettings iosSettings =
