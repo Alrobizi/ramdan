@@ -8,140 +8,97 @@ import 'package:ramdan/theme/app_theme.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// دالة جلب رابط بث القرآن الكريم ديناميكياً من مستودع iptv-org
+
+/// ─────────────────────────────────────────────────────────────────────────────
+/// جلب رابط البث ديناميكيًا من قوائم iptv-org
 /// ─────────────────────────────────────────────────────────────────────────────
 ///
-/// 1. تقوم بطلب GET على ملف M3U الخاص بالقنوات السعودية
-/// 2. تحلل الملف سطراً بسطر
-/// 3. تبحث عن السطر الذي يحتوي على كلمة "Quran" (بدون حساسية لحالة الأحرف)
-/// 4. تستخرج رابط البث (m3u8) من السطر التالي مباشرة
-/// 5. تُرجع الرابط
-///
-Future<String> fetchQuranStreamUrl() async {
-  const String playlistUrl = 'https://iptv-org.github.io/iptv/countries/sa.m3u';
+/// تجرب مصادر القوائم بالترتيب، وتبحث عن القناة المطلوبة وتعيد أول رابط
+/// m3u8 صالح عبر HTTPS. روابط http:// تُتجاهل لأن Android يحجبها
+/// (cleartext traffic) — وهذا كان سبب توقف بث مكة المكرمة سابقًا.
 
-  try {
-    final response = await http
-        .get(
-          Uri.parse(playlistUrl),
-          headers: {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
-            'Accept': '*/*',
-          },
-        )
-        .timeout(
-          const Duration(seconds: 15),
-          onTimeout: () => throw Exception('انتهت مهلة الاتصال بالخادم'),
-        );
+const List<String> _iptvPlaylistUrls = [
+  'https://iptv-org.github.io/iptv/countries/sa.m3u',
+  // المصدر الجديد لقوائم iptv-org (خطة countries أُزيلت من المستودع)
+  'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/sa.m3u',
+];
 
-    if (response.statusCode != 200) {
-      throw Exception(
-        'فشل تحميل قائمة القنوات (كود الحالة: ${response.statusCode})',
-      );
-    }
+Future<String?> _tryFetchStreamUrl(List<String> keywords) async {
+  for (final playlistUrl in _iptvPlaylistUrls) {
+    try {
+      final response = await http
+          .get(
+            Uri.parse(playlistUrl),
+            headers: {
+              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+              'Accept': '*/*',
+            },
+          )
+          .timeout(
+            const Duration(seconds: 15),
+            onTimeout: () => throw Exception('انتهت مهلة الاتصال بالخادم'),
+          );
 
-    final String body = response.body;
-    final List<String> lines = body.split('\n');
+      if (response.statusCode != 200) {
+        debugPrint('⚠️ فشل تحميل القائمة (كود: ${response.statusCode}): $playlistUrl');
+        continue;
+      }
 
-    // البحث سطراً بسطر عن القناة التي تحتوي على "Quran"
-    for (int i = 0; i < lines.length; i++) {
-      final String line = lines[i].trim();
+      final List<String> lines = response.body.split('\n');
 
-      // سطر معلومات القناة (#EXTINF) يحتوي على اسم القناة
-      if (line.toLowerCase().contains('quran')) {
-        // الرابط الفعلي (m3u8) يكون في السطر التالي مباشرة
+      for (int i = 0; i < lines.length; i++) {
+        final String line = lines[i].trim();
+        final String lineLower = line.toLowerCase();
+
+        // سطر معلومات القناة (#EXTINF) يحتوي على اسم القناة
+        if (!lineLower.startsWith('#extinf:')) continue;
+        if (!keywords.any(lineLower.contains)) continue;
+
+        // الرابط الفعلي يكون في الأسطر التالية مباشرة
         for (int j = i + 1; j < lines.length; j++) {
           final String nextLine = lines[j].trim();
-          // تخطي الأسطر الفارغة والتعليقات
-          if (nextLine.isNotEmpty && !nextLine.startsWith('#')) {
-            debugPrint('✅ تم العثور على رابط بث القرآن الكريم: $nextLine');
+          if (nextLine.isEmpty || nextLine.startsWith('#')) continue;
+
+          // قبول فقط روابط HTTPS المنتهية بـ .m3u8
+          final bool valid = nextLine.endsWith('.m3u8') &&
+              nextLine.startsWith('https://');
+          if (valid) {
+            debugPrint('✅ تم العثور على رابط بث صالح: $nextLine');
             return nextLine;
+          } else {
+            debugPrint('⚠️ رابط غير مدعوم (http/غير m3u8): $nextLine — تخطي');
+            break; // هذا الرابط مرفوض، ننتقل لمطابقة قناة أخرى
           }
         }
       }
+    } catch (e) {
+      debugPrint('❌ خطأ في جلب القائمة $playlistUrl: $e');
     }
-
-    throw Exception('لم يتم العثور على قناة القرآن الكريم في قائمة البث');
-  } catch (e) {
-    debugPrint('❌ خطأ في جلب رابط البث: $e');
-    rethrow;
   }
+  return null;
 }
 
-/// ─────────────────────────────────────────────────────────────────────────────
-/// دالة جلب رابط بث السنة النبوية (المدينة المنورة) ديناميكياً من مستودع iptv-org
-/// ─────────────────────────────────────────────────────────────────────────────
-///
-/// 1. تقوم بطلب GET على ملف M3U الخاص بالقنوات السعودية
-/// 2. تحلل الملف سطراً بسطر
-/// 3. تبحث عن السطر الذي يحتوي على كلمة "Sunnah" أو "Nabawiyah" (بدون حساسية لحالة الأحرف)
-/// 4. تستخرج رابط البث (m3u8) من السطر التالي مباشرة
-/// 5. تتحقق أن الرابط ينتهي بـ .m3u8
-/// 6. في حالة الفشل، تُرجع رابطاً احتياطياً موثوقاً
-///
-Future<String> fetchMadinahStreamUrl() async {
-  const String playlistUrl = 'https://iptv-org.github.io/iptv/countries/sa.m3u';
-  const String fallbackUrl = 'https://win.holol.com/live/sunnah/playlist.m3u8';
-
+/// جلب رابط بث القرآن الكريم (مكة المكرمة) — مع رابط احتياطي HTTPS مؤكد
+Future<String> fetchQuranStreamUrl() async {
+  const String fallbackUrl = 'https://win.holol.com/live/quran/playlist.m3u8';
   try {
-    final response = await http
-        .get(
-          Uri.parse(playlistUrl),
-          headers: {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
-            'Accept': '*/*',
-          },
-        )
-        .timeout(
-          const Duration(seconds: 15),
-          onTimeout: () => throw Exception('انتهت مهلة الاتصال بالخادم'),
-        );
-
-    if (response.statusCode != 200) {
-      throw Exception(
-        'فشل تحميل قائمة القنوات (كود الحالة: ${response.statusCode})',
-      );
-    }
-
-    final String body = response.body;
-    final List<String> lines = body.split('\n');
-
-    // البحث سطراً بسطر عن القناة التي تحتوي على "Sunnah" أو "Nabawiyah"
-    for (int i = 0; i < lines.length; i++) {
-      final String line = lines[i].trim();
-      final String lineLower = line.toLowerCase();
-
-      // سطر معلومات القناة (#EXTINF) يحتوي على اسم القناة
-      if (lineLower.contains('sunnah') || lineLower.contains('nabawiyah')) {
-        // الرابط الفعلي (m3u8) يكون في السطر التالي مباشرة
-        for (int j = i + 1; j < lines.length; j++) {
-          final String nextLine = lines[j].trim();
-          // تخطي الأسطر الفارغة والتعليقات
-          if (nextLine.isNotEmpty && !nextLine.startsWith('#')) {
-            // التحقق أن الرابط ينتهي بـ .m3u8
-            if (nextLine.endsWith('.m3u8')) {
-              debugPrint('✅ تم العثور على رابط بث السنة النبوية: $nextLine');
-              return nextLine;
-            } else {
-              debugPrint('⚠️ الرابط لا ينتهي بـ .m3u8: $nextLine — تخطي');
-              break; // الرابط غير صالح، نكمل البحث
-            }
-          }
-        }
-      }
-    }
-
-    // لم يتم العثور على القناة — استخدام الرابط الاحتياطي
-    debugPrint(
-      '⚠️ لم يتم العثور على قناة السنة النبوية — استخدام الرابط الاحتياطي',
-    );
-    return fallbackUrl;
+    return await _tryFetchStreamUrl(['quran']) ?? fallbackUrl;
   } catch (e) {
-    debugPrint('❌ خطأ في جلب رابط بث السنة النبوية: $e');
-    debugPrint('⚠️ استخدام الرابط الاحتياطي: $fallbackUrl');
+    debugPrint('⚠️ استخدام الرابط الاحتياطي لقناة القرآن: $fallbackUrl');
     return fallbackUrl;
   }
 }
 
+/// جلب رابط بث السنة النبوية (المدينة المنورة) — مع رابط احتياطي HTTPS مؤكد
+Future<String> fetchMadinahStreamUrl() async {
+  const String fallbackUrl = 'https://win.holol.com/live/sunnah/playlist.m3u8';
+  try {
+    return await _tryFetchStreamUrl(['sunnah', 'nabawiyah']) ?? fallbackUrl;
+  } catch (e) {
+    debugPrint('⚠️ استخدام الرابط الاحتياطي لقناة السنة: $fallbackUrl');
+    return fallbackUrl;
+  }
+}
 /// ─────────────────────────────────────────────────────────────────────────────
 /// LiveStreamPlayer — مشغل البث المباشر للقرآن الكريم (مكة المكرمة)
 /// ─────────────────────────────────────────────────────────────────────────────
