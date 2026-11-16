@@ -1,6 +1,10 @@
+import 'dart:io' show Platform;
 import 'dart:math' as math;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:in_app_update/in_app_update.dart';
+import 'package:ramdan/screens/force_update_screen.dart';
 import 'package:ramdan/screens/main_layout_screen.dart';
 import 'package:ramdan/theme/app_theme.dart';
 import 'package:quran_library/quran_library.dart';
@@ -89,9 +93,23 @@ class _SplashScreenState extends State<SplashScreen>
       debugPrint('Error during splash initialization: $e');
     } finally {
       if (mounted) {
+        Widget target = const MainLayoutScreen();
+
+        // تحديث إجباري — يظهر فقط عند وجود إصدار أحدث في Google Play (أندرويد فقط)
+        if (!kIsWeb && Platform.isAndroid) {
+          try {
+            final info = await InAppUpdate.checkForUpdate();
+            if (info.updateAvailability == UpdateAvailability.updateAvailable) {
+              target = ForceUpdateScreen(updateInfo: info);
+            }
+          } catch (e) {
+            debugPrint('In-app update check failed: $e');
+          }
+        }
+
         Navigator.of(context).pushReplacement(
           PageRouteBuilder(
-            pageBuilder: (_, __, ___) => const MainLayoutScreen(),
+            pageBuilder: (_, __, ___) => target,
             transitionsBuilder: (_, animation, __, child) {
               return FadeTransition(opacity: animation, child: child);
             },
