@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:marquee/marquee.dart';
 import 'package:hijri/hijri_calendar.dart';
 
+import 'package:ramdan/services/adhan_notification_service.dart';
 import 'package:ramdan/services/prayer_times_service.dart';
 import 'package:ramdan/services/ramdan_audio_service.dart';
 import 'package:ramdan/services/settings_service.dart';
@@ -88,10 +89,27 @@ class _HomeScreenState extends State<HomeScreen> {
     final maghrib = _parseTime(_prayerTimes!.maghrib);
     final fajr = _parseTime(_prayerTimes!.fajr);
 
+    if (maghrib == null && fajr == null) return;
+
+    // منع الأذان المزدوج: عندما تكون إشعارات الأذان مفعّلة فهي التي
+    // تُصدر صوت الأذان (يعمل حتى مع التطبيق مغلقًا)، فيصمت المشغّل الداخلي.
+    // وإن كانت معطّلة، يشغّل الصوت الداخلي ليظل الأذان مسموعًا مرة واحدة.
+    final notificationsAdhanEnabled =
+        await AdhanNotificationService.isAdhanEnabled();
+    final playSound = !notificationsAdhanEnabled;
+
     if (maghrib != null && _isTimeNow(now, maghrib)) {
-      _triggerAlert("موعد الإفطار", "حان الآن موعد أذان المغرب");
+      _triggerAlert(
+        "موعد الإفطار",
+        "حان الآن موعد أذان المغرب",
+        playSound: playSound,
+      );
     } else if (fajr != null && _isTimeNow(now, fajr)) {
-      _triggerAlert("موعد السحور/الفجر", "حان الآن موعد أذان الفجر");
+      _triggerAlert(
+        "موعد السحور/الفجر",
+        "حان الآن موعد أذان الفجر",
+        playSound: playSound,
+      );
     }
   }
 
@@ -116,9 +134,14 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  void _triggerAlert(String title, String message) {
+  void _triggerAlert(String title, String message, {bool playSound = true}) {
     _lastAlertTime = DateTime.now();
-    _audioService.playRamadanSound();
+    // تشغيل الصوت الداخلي فقط عندما تكون إشعارات الأذان معطّلة.
+    // عندما تكون مفعّلة فهي (نظام الإشعارات) مصدر صوت الأذان الوحيد،
+    // وتشغيل الصوت هنا يعني أذانًا مزدوجًا.
+    if (playSound) {
+      _audioService.playRamadanSound();
+    }
 
     showDialog(
       context: context,
