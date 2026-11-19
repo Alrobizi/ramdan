@@ -6,7 +6,8 @@ import '../models/ayah_model.dart'; // We will create this
 class QuranService {
   final String _baseUrl = 'https://quran.yousefheiba.com/api/surahs';
   // Backup API for verses since the first one might not give full text easily
-  final String _versesBaseUrl = 'http://api.alquran.cloud/v1/surah';
+  // HTTPS إلزامي: iOS (ATS) يحظر أي اتصال http:// غير مشفّر
+  final String _versesBaseUrl = 'https://api.alquran.cloud/v1/surah';
 
   Future<List<Surah>> getAllSurahs() async {
     try {

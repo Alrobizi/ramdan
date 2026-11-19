@@ -45,6 +45,10 @@
 		<true/>
 		<key>UIApplicationSupportsIndirectInputEvents</key>
 		<true/>
+		<key>NSLocationWhenInUseUsageDescription</key>
+		<string>يحتاج التطبيق موقعك لتحديد مواقيت الصلاة ومدينتك بدقة</string>
+		<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+		<string>يحتاج التطبيق موقعك لإرسال إشعارات مواقيت الصلاة في الوقت الصحيح لموقعك</string>
 		<key>UIStatusBarHidden</key>
 		<false/>
 	</dict>

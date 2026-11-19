@@ -21,6 +21,22 @@ class PrayerTimes {
     required this.isha,
   });
 
+  /// تحليل استجابة islamhouse الفعلية:
+  /// {"date":"2026-01-01","times":["05:37","06:59","12:24","15:29","17:50","17:50","19:21"]}
+  /// الترتيب: [الفجر، الشروق، الظهر، العصر، الغروب، المغرب، العشاء]
+  factory PrayerTimes.fromApiDay(Map<String, dynamic> day) {
+    final t = (day['times'] as List?)?.map((e) => e.toString()).toList() ?? [];
+    String at(int i) => i < t.length ? t[i] : '';
+    return PrayerTimes(
+      fajr: '05:10', // Hardcoded for local region requirement
+      sunrise: at(1),
+      dhuhr: at(2),
+      asr: at(3),
+      maghrib: '18:07', // Hardcoded for local region requirement
+      isha: at(6),
+    );
+  }
+
   factory PrayerTimes.fromJson(Map<String, dynamic> json) {
     return PrayerTimes(
       fajr: '05:10', // Hardcoded for local region requirement
@@ -81,7 +97,8 @@ class PrayerTimes {
 class PrayerTimesService {
   // API Key - user provided key
   static const String _apiKey = 'tyq9SRLQ99OyUKx7';
-  static const String _baseUrl = 'http://api.islamhouse.com/v1';
+  // HTTPS إلزامي: iOS (ATS) يحظر أي اتصال http:// غير مشفّر
+  static const String _baseUrl = 'https://api.islamhouse.com/v1';
 
   /// Get current location
   static Future<Position?> getCurrentLocation() async {
@@ -122,12 +139,15 @@ class PrayerTimesService {
         final data = json.decode(response.body);
 
         final today = DateTime.now();
-        final dayKey = '${today.day}';
+        final dayKey =
+            '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
 
-        if (data != null && data['data'] != null) {
-          final monthData = data['data'][today.month.toString()];
-          if (monthData != null && monthData[dayKey] != null) {
-            return PrayerTimes.fromJson(monthData[dayKey]);
+        // الصيغة الفعلية: {"days": [{"date": "YYYY-MM-DD", "times": [...]}, ...]}
+        if (data is Map && data['days'] is List) {
+          for (final d in (data['days'] as List)) {
+            if (d is Map && d['date']?.toString() == dayKey) {
+              return PrayerTimes.fromApiDay(Map<String, dynamic>.from(d));
+            }
           }
         }
       }
@@ -157,28 +177,13 @@ class PrayerTimesService {
         final data = json.decode(response.body);
         final List<PrayerTimes> monthlyList = [];
 
-        if (data != null && data['data'] != null) {
-          // Get current month
-          final monthData =
-              data['data'][now.month.toString()]; // Key is "1", "2" etc.
-
-          if (monthData is Map) {
-            // It's a map of "day": {times}
-            // We need to sort by day
-            final sortedKeys =
-                monthData.keys.map((k) => int.parse(k.toString())).toList()
-                  ..sort();
-
-            for (var day in sortedKeys) {
-              final dayData = monthData[day.toString()];
-              if (dayData != null) {
-                monthlyList.add(PrayerTimes.fromJson(dayData));
-              }
-            }
-          } else if (monthData is List) {
-            // API might return list in some cases, handle if needed
-            for (var item in monthData) {
-              monthlyList.add(PrayerTimes.fromJson(item));
+        // الصيغة الفعلية: {"days": [{"date": "YYYY-MM-DD", "times": [...]}, ...]}
+        if (data is Map && data['days'] is List) {
+          for (final d in (data['days'] as List)) {
+            if (d is Map) {
+              monthlyList.add(
+                PrayerTimes.fromApiDay(Map<String, dynamic>.from(d)),
+              );
             }
           }
         }
@@ -199,6 +204,7 @@ class PrayerTimesService {
       final times = await fetchPrayerTimes(
         latitude: position.latitude,
         longitude: position.longitude,
+        timezoneOffset: DateTime.now().timeZoneOffset.inMinutes ~/ 60,
       );
       if (times != null) return times;
     }
@@ -214,6 +220,7 @@ class PrayerTimesService {
       return await fetchMonthlyPrayerTimes(
         latitude: position.latitude,
         longitude: position.longitude,
+        timezoneOffset: DateTime.now().timeZoneOffset.inMinutes ~/ 60,
       );
     }
     return [];

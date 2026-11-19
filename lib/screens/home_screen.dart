@@ -47,17 +47,29 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _loadData() async {
-    final results = await Future.wait([
-      PrayerTimesService.getPrayerTimesWithLocation(),
-      PrayerTimesService.getCurrentCity(),
-    ]);
+    try {
+      final results = await Future.wait([
+        PrayerTimesService.getPrayerTimesWithLocation(),
+        PrayerTimesService.getCurrentCity(),
+      ]);
 
-    if (mounted) {
-      setState(() {
-        _prayerTimes = results[0] as PrayerTimes;
-        _locationName = results[1] as String;
-        _isLoadingTimes = false;
-      });
+      if (mounted) {
+        setState(() {
+          _prayerTimes = results[0] as PrayerTimes;
+          _locationName = results[1] as String;
+          _isLoadingTimes = false;
+        });
+      }
+    } catch (e) {
+      debugPrint('Error loading prayer times: $e');
+      // فشل الموقع/الشبكة لا يجب أن يعلّق الشاشة — اعرض الأوقات الافتراضية
+      if (mounted) {
+        setState(() {
+          _prayerTimes = PrayerTimes.defaultTimes();
+          _locationName = 'غير محدد';
+          _isLoadingTimes = false;
+        });
+      }
     }
   }
 
