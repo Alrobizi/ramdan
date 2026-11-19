@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:geolocator/geolocator.dart';
@@ -102,23 +103,41 @@ class PrayerTimesService {
 
   /// Get current location
   static Future<Position?> getCurrentLocation() async {
-    bool serviceEnabled;
-    LocationPermission permission;
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) return null;
 
-    serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) return null;
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) return null;
+      }
 
-    permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) return null;
+      if (permission == LocationPermission.deniedForever) return null;
+
+      // iOS يتطلب AppleSettings وإلا قد تبقى الراية انتظار مطلقًا
+      // مع حد زمني 20 ثانية لمنع تعليق الشاشة
+      final LocationSettings settings = Platform.isIOS
+          ? AppleSettings(
+              accuracy: LocationAccuracy.high,
+              timeLimit: const Duration(seconds: 20),
+            )
+          : const LocationSettings(
+              accuracy: LocationAccuracy.high,
+              timeLimit: Duration(seconds: 20),
+            );
+
+      try {
+        return await Geolocator.getCurrentPosition(locationSettings: settings);
+      } catch (e) {
+        debugPrint('getCurrentPosition failed, trying last known: $e');
+        // احتياطي: آخر موقع معروف (سريع وموثوق على iOS)
+        return await Geolocator.getLastKnownPosition();
+      }
+    } catch (e) {
+      debugPrint('getCurrentLocation error: $e');
+      return null;
     }
-
-    if (permission == LocationPermission.deniedForever) return null;
-
-    return await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
-    );
   }
 
   /// Fetch prayer times from API
