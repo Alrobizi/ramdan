@@ -1,0 +1,44 @@
+# بناء نسخة iOS (IPA) للاختبار على iPhone عبر GitHub Actions
+name: iOS IPA Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ios-ipa.yml'
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: جلب الكود
+        uses: actions/checkout@v4
+
+      - name: تثبيت Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: جلب التبعيات
+        run: flutter pub get
+
+      - name: بناء iOS بدون توقيع
+        run: flutter build ios --release --no-codesign
+
+      - name: تجهيز ملف IPA
+        run: |
+          cd build/ios/iphoneos
+          mkdir -p Payload
+          cp -r Runner.app Payload/
+          zip -qr app-release-unsigned.ipa Payload
+          mv app-release-unsigned.ipa "$GITHUB_WORKSPACE/"
+
+      - name: رفع النسخة كملف Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ramdan-ios-ipa
+          path: app-release-unsigned.ipa
+          retention-days: 30
