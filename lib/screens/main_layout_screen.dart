@@ -7,6 +7,8 @@ import 'package:ramdan/screens/quran_index_screen.dart';
 import 'package:ramdan/screens/live_tv_screen.dart';
 import 'package:ramdan/theme/app_theme.dart';
 import 'package:ramdan/services/permission_manager.dart';
+import 'package:ramdan/services/prayer_times_service.dart';
+import 'package:ramdan/services/adhan_notification_service.dart';
 import 'package:unity_ads_plugin/unity_ads_plugin.dart';
 import 'package:ramdan/services/unity_ads_service.dart';
 import 'package:ramdan/widgets/permission_onboarding_dialog.dart';
@@ -41,6 +43,9 @@ class _MainLayoutScreenState extends State<MainLayoutScreen> {
             Navigator.pop(context);
             // User agreed, show system prompts
             await PermissionManager.requestInitialPermissions(context);
+            // تحديث الموقع والمواقيت وإعادة جدولة الإشعارات فور منح الصلاحيات
+            PrayerTimesService.notifyLocationChanged();
+            await AdhanNotificationService.rescheduleNotifications();
           },
           onCancel: () async {
             Navigator.pop(context);

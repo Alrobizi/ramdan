@@ -5,12 +5,18 @@ import 'package:ramdan/widgets/image_slider_background.dart';
 
 class GlowingCountdownTimer extends StatefulWidget {
   final DateTime targetTime;
+  final DateTime periodStartTime;
   final String label;
+  final String iftarTime;
+  final String suhoorTime;
 
   const GlowingCountdownTimer({
     super.key,
     required this.targetTime,
+    required this.periodStartTime,
     required this.label,
+    required this.iftarTime,
+    required this.suhoorTime,
   });
 
   @override
@@ -23,7 +29,7 @@ class _GlowingCountdownTimerState extends State<GlowingCountdownTimer>
   late Animation<double> _glowAnimation;
   late Timer _timer;
   Duration _timeLeft = Duration.zero;
-  double _progressValue = 0.75; // Default
+  double _progressValue = 0.0;
 
   @override
   void initState() {
@@ -44,21 +50,18 @@ class _GlowingCountdownTimerState extends State<GlowingCountdownTimer>
     });
   }
 
+  @override
+  void didUpdateWidget(covariant GlowingCountdownTimer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.targetTime != widget.targetTime ||
+        oldWidget.periodStartTime != widget.periodStartTime) {
+      _calculateTimeLeft();
+    }
+  }
+
   void _calculateTimeLeft() {
     final now = DateTime.now();
     final difference = widget.targetTime.difference(now);
-
-    const totalFastDuration = Duration(hours: 5);
-
-    if (difference.inSeconds > totalFastDuration.inSeconds) {
-      if (mounted) {
-        setState(() {
-          _timeLeft = totalFastDuration; // Freeze visually at 5h
-          _progressValue = 0.0;
-        });
-      }
-      return;
-    }
 
     if (difference.isNegative) {
       if (mounted) {
@@ -70,13 +73,17 @@ class _GlowingCountdownTimerState extends State<GlowingCountdownTimer>
       return;
     }
 
-    final elapsed = totalFastDuration - difference;
-    double progress = elapsed.inSeconds / totalFastDuration.inSeconds;
+    final totalDuration = widget.targetTime.difference(widget.periodStartTime);
+    double progress = 0.0;
+    if (totalDuration.inSeconds > 0) {
+      final elapsed = now.difference(widget.periodStartTime);
+      progress = (elapsed.inSeconds / totalDuration.inSeconds).clamp(0.0, 1.0);
+    }
 
     if (mounted) {
       setState(() {
         _timeLeft = difference;
-        _progressValue = progress.clamp(0.0, 1.0);
+        _progressValue = progress;
       });
     }
   }
@@ -224,13 +231,13 @@ class _GlowingCountdownTimerState extends State<GlowingCountdownTimer>
                       _buildInfoColumn(
                         context,
                         "الافطار",
-                        "6:07 م",
+                        widget.iftarTime,
                         Icons.nights_stay_outlined,
                       ),
                       _buildInfoColumn(
                         context,
                         "السحور",
-                        "5:10 ص",
+                        widget.suhoorTime,
                         Icons.wb_twilight,
                       ),
                     ],

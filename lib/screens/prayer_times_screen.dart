@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:ramdan/services/adhan_notification_service.dart';
 import 'package:ramdan/services/prayer_times_service.dart';
 import 'package:ramdan/theme/app_theme.dart';
 
@@ -15,11 +17,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   PrayerTimes? _prayerTimes;
   bool _isLoading = true;
   String _locationName = "جاري تحديد الموقع...";
+  int _loadedDay = DateTime.now().day;
+  Timer? _timer;
 
   // Real-time prayer state
   String _nextPrayerName = "";
-  DateTime? _nextPrayerTime;
-  Duration? _timeLeft;
 
   // Names map
   final Map<String, String> _prayerNamesAr = {
@@ -34,19 +36,51 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   @override
   void initState() {
     super.initState();
+    PrayerTimesService.locationVersion.addListener(_onLocationChanged);
     _loadData();
+    _timer = Timer.periodic(const Duration(seconds: 30), (_) {
+      final now = DateTime.now();
+      if (now.day != _loadedDay && !_isLoading) {
+        _loadedDay = now.day;
+        _loadData();
+      } else if (mounted) {
+        _updateNextPrayer();
+      }
+    });
   }
 
-  Future<void> _loadData() async {
-    final results = await Future.wait([
-      PrayerTimesService.getPrayerTimesWithLocation(),
-      PrayerTimesService.getCurrentCity(),
-    ]);
+  @override
+  void dispose() {
+    PrayerTimesService.locationVersion.removeListener(_onLocationChanged);
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _onLocationChanged() {
+    _loadData(forceRefresh: true);
+  }
+
+  Future<void> _loadData({bool forceRefresh = false}) async {
+    if (forceRefresh && mounted) {
+      setState(() {
+        _isLoading = true;
+        _locationName = "جاري تحديث الموقع...";
+      });
+    }
+
+    final bundle = await PrayerTimesService.getPrayerTimesBundle(
+      forceRefresh: forceRefresh,
+    );
+
+    if (forceRefresh) {
+      AdhanNotificationService.rescheduleNotifications(bundle: bundle);
+    }
 
     if (mounted) {
       setState(() {
-        _prayerTimes = results[0] as PrayerTimes;
-        _locationName = results[1] as String;
+        _prayerTimes = bundle.today;
+        _locationName = bundle.cityName;
+        _loadedDay = DateTime.now().day;
         _isLoading = false;
         _updateNextPrayer();
       });
@@ -62,30 +96,19 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       ..sort((a, b) => a.value.compareTo(b.value));
 
     String? nextName;
-    DateTime? nextTime;
 
     for (var entry in sorted) {
       if (entry.key == 'Sunrise') continue;
       if (entry.value.isAfter(now)) {
         nextName = entry.key;
-        nextTime = entry.value;
         break;
       }
     }
 
-    if (nextName == null) {
-      nextName = 'Fajr';
-      if (prayers['Fajr'] != null) {
-        nextTime = prayers['Fajr']!.add(const Duration(days: 1));
-      }
-    }
+    nextName ??= 'Fajr';
 
     setState(() {
       _nextPrayerName = _prayerNamesAr[nextName] ?? nextName ?? "";
-      _nextPrayerTime = nextTime;
-      if (nextTime != null) {
-        _timeLeft = nextTime.difference(now);
-      }
     });
   }
 
@@ -183,7 +206,22 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               ),
             ],
           ),
-          const SizedBox(width: 40), // Balance
+          IconButton(
+            onPressed: () {
+              PrayerTimesService.notifyLocationChanged();
+            },
+            tooltip: 'تحديث الموقع عبر GPS',
+            icon: const Icon(
+              Icons.my_location_rounded,
+              color: AppTheme.primaryGold,
+            ),
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white.withOpacity(0.1),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
         ],
       ),
     );

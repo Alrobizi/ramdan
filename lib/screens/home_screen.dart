@@ -23,49 +23,69 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   PrayerTimes? _prayerTimes;
+  PrayerTimes? _tomorrowPrayerTimes;
+  PrayerTimes? _yesterdayPrayerTimes;
   bool _isLoadingTimes = true;
   String _locationName = "جاري تحديد الموقع...";
+  int _loadedDayOfYear = DateTime.now().day;
 
   // Audio & Alert Logic
   final RamadanAudioService _audioService = RamadanAudioService();
   final SettingsService _settingsService = SettingsService();
   Timer? _timer;
   DateTime? _lastAlertTime;
+  int _lastCheckedMinute = -1;
 
   @override
   void initState() {
     super.initState();
+    PrayerTimesService.locationVersion.addListener(_onLocationChanged);
     _loadData();
     _startTimer();
   }
 
   @override
   void dispose() {
+    PrayerTimesService.locationVersion.removeListener(_onLocationChanged);
     _timer?.cancel();
     _audioService.dispose();
     super.dispose();
   }
 
-  Future<void> _loadData() async {
+  void _onLocationChanged() {
+    _loadData(forceRefresh: true);
+  }
+
+  Future<void> _loadData({bool forceRefresh = false}) async {
+    if (forceRefresh && mounted) {
+      setState(() {
+        _locationName = "جاري تحديث الموقع...";
+      });
+    }
     try {
-      final results = await Future.wait([
-        PrayerTimesService.getPrayerTimesWithLocation(),
-        PrayerTimesService.getCurrentCity(),
-      ]);
+      final bundle = await PrayerTimesService.getPrayerTimesBundle(
+        forceRefresh: forceRefresh,
+      );
 
       if (mounted) {
         setState(() {
-          _prayerTimes = results[0] as PrayerTimes;
-          _locationName = results[1] as String;
+          _prayerTimes = bundle.today;
+          _tomorrowPrayerTimes = bundle.tomorrow;
+          _yesterdayPrayerTimes = bundle.yesterday;
+          _locationName = bundle.cityName;
+          _loadedDayOfYear = DateTime.now().day;
           _isLoadingTimes = false;
         });
       }
+
+      // تحديث جدولة إشعارات الأذان تلقائيًا وفق موقع GPS الحالي
+      AdhanNotificationService.rescheduleNotifications(bundle: bundle);
     } catch (e) {
       debugPrint('Error loading prayer times: $e');
       // فشل الموقع/الشبكة لا يجب أن يعلّق الشاشة — اعرض الأوقات الافتراضية
       if (mounted) {
         setState(() {
-          _prayerTimes = PrayerTimes.defaultTimes();
+          _prayerTimes ??= PrayerTimes.defaultTimes();
           _locationName = 'غير محدد';
           _isLoadingTimes = false;
         });
@@ -75,7 +95,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _startTimer() {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_prayerTimes != null) {
+      final now = DateTime.now();
+      // تحديث تلقائي عند منتصف الليل وبداية يوم هجري/ميلادي جديد
+      if (now.day != _loadedDayOfYear && !_isLoadingTimes) {
+        _loadedDayOfYear = now.day;
+        _loadData();
+      }
+
+      if (_prayerTimes != null && now.minute != _lastCheckedMinute) {
+        _lastCheckedMinute = now.minute;
         _checkPrayers();
       }
       if (mounted) {
@@ -240,62 +268,63 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
+    final todayDate = DateTime(now.year, now.month, now.day);
+    final tomorrowDate = todayDate.add(const Duration(days: 1));
+    final yesterdayDate = todayDate.subtract(const Duration(days: 1));
 
-    DateTime targetIftar =
-        _prayerTimes != null && _prayerTimes!.maghrib.isNotEmpty
-        ? (_parseTime(_prayerTimes!.maghrib) ??
-              DateTime.now().copyWith(hour: 18, minute: 7, second: 0))
-        : DateTime.now().copyWith(hour: 18, minute: 7, second: 0);
-    targetIftar = DateTime(
-      now.year,
-      now.month,
-      now.day,
-      targetIftar.hour,
-      targetIftar.minute,
-    );
+    final todayFajr =
+        _prayerTimes?.getDateTime(_prayerTimes!.fajr, forDate: todayDate) ??
+        DateTime(now.year, now.month, now.day, 5, 10);
+    final todayMaghrib =
+        _prayerTimes?.getDateTime(_prayerTimes!.maghrib, forDate: todayDate) ??
+        DateTime(now.year, now.month, now.day, 18, 7);
 
-    DateTime targetSuhoor =
-        _prayerTimes != null && _prayerTimes!.fajr.isNotEmpty
-        ? (_parseTime(_prayerTimes!.fajr) ??
-              DateTime.now().copyWith(hour: 5, minute: 10, second: 0))
-        : DateTime.now().copyWith(hour: 5, minute: 10, second: 0);
-    targetSuhoor = DateTime(
-      now.year,
-      now.month,
-      now.day,
-      targetSuhoor.hour,
-      targetSuhoor.minute,
-    );
+    final tomorrowFajr =
+        _tomorrowPrayerTimes?.getDateTime(
+          _tomorrowPrayerTimes!.fajr,
+          forDate: tomorrowDate,
+        ) ??
+        todayFajr.add(const Duration(days: 1));
 
-    // If we've already passed today's Suhoor time, target tomorrow's Suhoor.
-    if (now.isAfter(targetSuhoor)) {
-      targetSuhoor = targetSuhoor.add(const Duration(days: 1));
+    final yesterdayMaghrib =
+        _yesterdayPrayerTimes?.getDateTime(
+          _yesterdayPrayerTimes!.maghrib,
+          forDate: yesterdayDate,
+        ) ??
+        todayMaghrib.subtract(const Duration(days: 1));
+
+    // تحديد المؤقت الدقيق بناءً على الوقت الفعلي لصلاة الفجر (الإمساك) والمغرب (الإفطار)
+    final DateTime timerTargetTime;
+    final DateTime timerPeriodStart;
+    final String timerLabel;
+
+    if (now.isBefore(todayFajr)) {
+      // قبل أذان الفجر: العد التنازلي نحو الإمساك/الفجر اليوم
+      timerTargetTime = todayFajr;
+      timerPeriodStart = yesterdayMaghrib;
+      timerLabel = "الوقت المتبقي للامساك";
+    } else if (now.isBefore(todayMaghrib)) {
+      // بين الفجر والمغرب: فترة الصيام — العد التنازلي نحو الإفطار (المغرب)
+      timerTargetTime = todayMaghrib;
+      timerPeriodStart = todayFajr;
+      timerLabel = "الوقت المتبقي للإفطار";
+    } else {
+      // بعد أذان المغرب: العد التنازلي نحو إمساك/فجر اليوم التالي
+      timerTargetTime = tomorrowFajr;
+      timerPeriodStart = todayMaghrib;
+      timerLabel = "الوقت المتبقي للامساك";
     }
 
-    final durationUntilIftar = targetIftar.difference(now);
-    final isIftarTimer =
-        durationUntilIftar.inSeconds > 0 &&
-        durationUntilIftar.inSeconds <= 5 * 3600;
-
-    final durationUntilSuhoor = targetSuhoor.difference(now);
-    final isSuhoorTimer =
-        durationUntilSuhoor.inSeconds > 0 &&
-        durationUntilSuhoor.inSeconds <= 5 * 3600;
-
-    // Determine target time and label. If neither is active, show the next upcoming one at "00:00:00"
-    // For simplicity, if not in either 5h window, we can just show next prayer at 00:00:00.
-    final timerTargetTime = isIftarTimer
-        ? targetIftar
-        : (isSuhoorTimer
-              ? targetSuhoor
-              : (now.isBefore(targetIftar) ? targetIftar : targetSuhoor));
-    final timerLabel = isIftarTimer
-        ? "الوقت المتبقي للإفطار"
-        : (isSuhoorTimer
-              ? "الوقت المتبقي للامساك"
-              : (now.isBefore(targetIftar)
-                    ? "الوقت المتبقي للإفطار"
-                    : "الوقت المتبقي للامساك"));
+    // تنسيق وقتي الإفطار والسحور المعروضين داخل البطاقة وفق موقع GPS
+    final displayIftarTime = _prayerTimes != null
+        ? PrayerTimes.formatTo12HourArabic(_prayerTimes!.maghrib)
+        : '--:--';
+    final displaySuhoorStr = now.isBefore(todayMaghrib)
+        ? _prayerTimes?.fajr
+        : (_tomorrowPrayerTimes?.fajr ?? _prayerTimes?.fajr);
+    final displaySuhoorTime = displaySuhoorStr != null
+        ? PrayerTimes.formatTo12HourArabic(displaySuhoorStr)
+        : '--:--';
 
     return Scaffold(
       extendBody: true,
@@ -369,22 +398,31 @@ class _HomeScreenState extends State<HomeScreen> {
                               ],
                             ),
                           ),
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.location_on,
-                                size: 14,
-                                color: Colors.white70,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                _locationName,
-                                style: GoogleFonts.poppins(
-                                  fontSize: 12,
-                                  color: Colors.white70,
+                          GestureDetector(
+                            onTap: () => _loadData(forceRefresh: true),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.location_on,
+                                  size: 14,
+                                  color: AppTheme.primaryGold,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 4),
+                                Text(
+                                  _locationName,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    color: Colors.white70,
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                const Icon(
+                                  Icons.refresh_rounded,
+                                  size: 13,
+                                  color: Colors.white54,
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -480,7 +518,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       // The Glowing Timer
                       GlowingCountdownTimer(
                         targetTime: timerTargetTime,
+                        periodStartTime: timerPeriodStart,
                         label: timerLabel,
+                        iftarTime: displayIftarTime,
+                        suhoorTime: displaySuhoorTime,
                       ),
 
                       const Spacer(flex: 1), // Reduced top spacer for balance
@@ -682,21 +723,28 @@ class _HomeScreenState extends State<HomeScreen> {
       },
     ];
 
-    // Simple active index logic
+    // تحديد الصلاة القادمة بدقة بناءً على مواقيت GPS الفعلية
     int activeIndex = 0;
-    final h = DateTime.now().hour;
-    if (h >= 4 && h < 6) {
-      activeIndex = 0;
-    } else if (h >= 6 && h < 12)
-      activeIndex = 1;
-    else if (h >= 12 && h < 15)
-      activeIndex = 2;
-    else if (h >= 15 && h < 18)
-      activeIndex = 3;
-    else if (h >= 18 && h < 20)
-      activeIndex = 4;
-    else
-      activeIndex = 5;
+    if (_prayerTimes != null) {
+      final now = DateTime.now();
+      final prayerTimesList = [
+        _prayerTimes!.getDateTime(_prayerTimes!.fajr),
+        _prayerTimes!.getDateTime(_prayerTimes!.sunrise),
+        _prayerTimes!.getDateTime(_prayerTimes!.dhuhr),
+        _prayerTimes!.getDateTime(_prayerTimes!.asr),
+        _prayerTimes!.getDateTime(_prayerTimes!.maghrib),
+        _prayerTimes!.getDateTime(_prayerTimes!.isha),
+      ];
+      int? nextIdx;
+      for (int i = 0; i < prayerTimesList.length; i++) {
+        final t = prayerTimesList[i];
+        if (t != null && t.isAfter(now)) {
+          nextIdx = i;
+          break;
+        }
+      }
+      activeIndex = nextIdx ?? 0; // بعد العشاء تكون الصلاة القادمة الفجر
+    }
 
     return ListView.builder(
       scrollDirection: Axis.horizontal,

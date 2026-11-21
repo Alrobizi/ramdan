@@ -9,16 +9,18 @@ import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:ramdan/services/prayer_times_service.dart';
 
 /// خدمة إشعارات الأذان المتقدمة
-/// تعمل حتى عند إغلاق التطبيق
+/// تعمل حتى عند إغلاق التطبيق وتجدول الأيام القادمة وفق موقع GPS والتاريخ الهجري
 class AdhanNotificationService {
   static final FlutterLocalNotificationsPlugin _notifications =
       FlutterLocalNotificationsPlugin();
+  static bool _isInitialized = false;
 
-  // معرفات الإشعارات
-  static const int _fajrNotificationId = 1001; // السحور
-  static const int _maghribNotificationId = 1002; // الإفطار
-  static const int _fajrReminderNotificationId = 1003; // تذكير السحور
-  static const int _maghribReminderNotificationId = 1004; // تذكير الإفطار
+  // معرفات الإشعارات الأساسية (تُضاف إليها إزاحة اليوم: dayOffset * 10)
+  static const int _baseId = 1000;
+  static const int _typeFajr = 1; // أذان الفجر / السحور
+  static const int _typeMaghrib = 2; // أذان المغرب / الإفطار
+  static const int _typeFajrReminder = 3; // تذكير السحور
+  static const int _typeMaghribReminder = 4; // تذكير الإفطار
 
   // مفاتيح التخزين
   static const String _keyAdhanEnabled = 'adhan_enabled';
@@ -31,8 +33,11 @@ class AdhanNotificationService {
   static Future<void> initialize() async {
     if (kIsWeb) return;
 
-    // تهيئة المنطقة الزمنية
-    tz_data.initializeTimeZones();
+    // تهيئة المنطقة الزمنية ومطابقتها مع الجهاز
+    if (!_isInitialized) {
+      tz_data.initializeTimeZones();
+      _configureLocalTimeZone();
+    }
 
     // إعدادات Android — الأيقونة يجب أن تكون أيقونة التطبيق
     // (launcher_icon مولّدة من assets/images/ico.png عبر flutter_launcher_icons)
@@ -61,7 +66,23 @@ class AdhanNotificationService {
     // إنشاء قنوات الإشعارات لـ Android
     await _createNotificationChannels();
 
+    _isInitialized = true;
     debugPrint('🔔 تم تهيئة خدمة إشعارات الأذان');
+  }
+
+  /// ضبط المنطقة الزمنية المحلية لتتطابق مع إزاحة الجهاز
+  static void _configureLocalTimeZone() {
+    try {
+      final offsetMs = DateTime.now().timeZoneOffset.inMilliseconds;
+      for (final location in tz.timeZoneDatabase.locations.values) {
+        if (location.currentTimeZone.offset == offsetMs) {
+          tz.setLocalLocation(location);
+          return;
+        }
+      }
+    } catch (e) {
+      debugPrint('⚠️ تعذر ضبط المنطقة الزمنية المحلية تلقائيًا: $e');
+    }
   }
 
   /// إنشاء قنوات الإشعارات
@@ -121,12 +142,17 @@ class AdhanNotificationService {
   /// معالجة النقر على الإشعار
   static void _onNotificationTapped(NotificationResponse response) {
     debugPrint('📱 تم النقر على الإشعار: ${response.payload}');
-    // يمكن إضافة منطق لفتح شاشة معينة
   }
 
-  /// جدولة إشعارات اليوم
-  static Future<void> scheduleTodayNotifications() async {
+  /// جدولة إشعارات اليوم والأيام القادمة (حتى 7 أيام) بناءً على GPS
+  static Future<void> scheduleTodayNotifications({
+    PrayerLocationBundle? bundle,
+  }) async {
     if (kIsWeb) return;
+
+    if (!_isInitialized) {
+      await initialize();
+    }
 
     final prefs = await SharedPreferences.getInstance();
     final isEnabled = prefs.getBool(_keyAdhanEnabled) ?? true;
@@ -137,80 +163,103 @@ class AdhanNotificationService {
     }
 
     try {
-      // جلب أوقات الصلاة
-      final prayerTimes = await PrayerTimesService.getPrayerTimesWithLocation();
-      final prayers = prayerTimes.getTodayPrayers();
-
+      final resolvedBundle =
+          bundle ?? await PrayerTimesService.getPrayerTimesBundle();
       final now = DateTime.now();
 
-      // جدولة أذان الفجر (السحور)
-      final fajrTime = prayers['Fajr'];
-      if (fajrTime != null && fajrTime.isAfter(now)) {
-        await _scheduleAdhanNotification(
-          id: _fajrNotificationId,
-          title: '🌙 أذان الفجر - وقت السحور',
-          body: 'حان وقت أذان الفجر\nانتهى وقت السحور - صيام مبارك',
-          scheduledTime: fajrTime,
-          channelId: 'fajr_adhan_channel',
-          payload: 'fajr',
-        );
+      final suhoorReminderEnabled =
+          prefs.getBool(_keySuhoorReminderEnabled) ?? true;
+      final suhoorMinutes = prefs.getInt(_keySuhoorReminderMinutes) ?? 30;
+      final iftarReminderEnabled =
+          prefs.getBool(_keyIftarReminderEnabled) ?? true;
+      final iftarMinutes = prefs.getInt(_keyIftarReminderMinutes) ?? 15;
 
-        // تذكير قبل الفجر
-        final suhoorReminderEnabled =
-            prefs.getBool(_keySuhoorReminderEnabled) ?? true;
-        final suhoorMinutes = prefs.getInt(_keySuhoorReminderMinutes) ?? 30;
+      // بناء قائمة الأيام للجدولة (حتى 7 أيام قادمة من جدول GPS السنوي)
+      final Map<DateTime, PrayerTimes> daysToSchedule = {};
+      if (resolvedBundle.upcomingDays.isNotEmpty) {
+        daysToSchedule.addAll(resolvedBundle.upcomingDays);
+      } else {
+        final todayDate = DateTime(now.year, now.month, now.day);
+        daysToSchedule[todayDate] = resolvedBundle.today;
+        daysToSchedule[todayDate.add(const Duration(days: 1))] =
+            resolvedBundle.tomorrow ?? resolvedBundle.today;
+      }
 
-        if (suhoorReminderEnabled) {
-          final reminderTime = fajrTime.subtract(
-            Duration(minutes: suhoorMinutes),
+      // إلغاء الإشعارات القديمة قبل إعادة الجدولة بدقة
+      await cancelAllNotifications();
+
+      final sortedDates = daysToSchedule.keys.toList()..sort();
+      int scheduledCount = 0;
+
+      for (int dayIndex = 0; dayIndex < sortedDates.length; dayIndex++) {
+        final date = sortedDates[dayIndex];
+        final prayerTimes = daysToSchedule[date]!;
+        final prayers = prayerTimes.getTodayPrayers(forDate: date);
+        final idOffset = _baseId + (dayIndex * 10);
+
+        // جدولة أذان الفجر (السحور)
+        final fajrTime = prayers['Fajr'];
+        if (fajrTime != null && fajrTime.isAfter(now)) {
+          await _scheduleAdhanNotification(
+            id: idOffset + _typeFajr,
+            title: '🌙 أذان الفجر - وقت السحور',
+            body: 'حان وقت أذان الفجر\nانتهى وقت السحور - صيام مبارك',
+            scheduledTime: fajrTime,
+            channelId: 'fajr_adhan_channel',
+            payload: 'fajr',
           );
-          if (reminderTime.isAfter(now)) {
-            await _scheduleReminderNotification(
-              id: _fajrReminderNotificationId,
-              title: '⏰ تذكير السحور',
-              body:
-                  'باقي $suhoorMinutes دقيقة على أذان الفجر\nسارع بتناول سحورك!',
-              scheduledTime: reminderTime,
-              payload: 'suhoor_reminder',
+          scheduledCount++;
+
+          if (suhoorReminderEnabled) {
+            final reminderTime = fajrTime.subtract(
+              Duration(minutes: suhoorMinutes),
             );
+            if (reminderTime.isAfter(now)) {
+              await _scheduleReminderNotification(
+                id: idOffset + _typeFajrReminder,
+                title: '⏰ تذكير السحور',
+                body:
+                    'باقي $suhoorMinutes دقيقة على أذان الفجر\nسارع بتناول سحورك!',
+                scheduledTime: reminderTime,
+                payload: 'suhoor_reminder',
+              );
+            }
+          }
+        }
+
+        // جدولة أذان المغرب (الإفطار)
+        final maghribTime = prayers['Maghrib'];
+        if (maghribTime != null && maghribTime.isAfter(now)) {
+          await _scheduleAdhanNotification(
+            id: idOffset + _typeMaghrib,
+            title: '🌅 أذان المغرب - وقت الإفطار',
+            body: 'حان وقت أذان المغرب\nإفطار شهي! اللهم لك صمت وعلى رزقك أفطرت',
+            scheduledTime: maghribTime,
+            channelId: 'maghrib_adhan_channel',
+            payload: 'maghrib',
+          );
+          scheduledCount++;
+
+          if (iftarReminderEnabled) {
+            final reminderTime = maghribTime.subtract(
+              Duration(minutes: iftarMinutes),
+            );
+            if (reminderTime.isAfter(now)) {
+              await _scheduleReminderNotification(
+                id: idOffset + _typeMaghribReminder,
+                title: '⏰ تذكير الإفطار',
+                body: 'باقي $iftarMinutes دقيقة على أذان المغرب\nجهز إفطارك!',
+                scheduledTime: reminderTime,
+                payload: 'iftar_reminder',
+              );
+            }
           }
         }
       }
 
-      // جدولة أذان المغرب (الإفطار)
-      final maghribTime = prayers['Maghrib'];
-      if (maghribTime != null && maghribTime.isAfter(now)) {
-        await _scheduleAdhanNotification(
-          id: _maghribNotificationId,
-          title: '🌅 أذان المغرب - وقت الإفطار',
-          body: 'حان وقت أذان المغرب\nإفطار شهي! اللهم لك صمت وعلى رزقك أفطرت',
-          scheduledTime: maghribTime,
-          channelId: 'maghrib_adhan_channel',
-          payload: 'maghrib',
-        );
-
-        // تذكير قبل المغرب
-        final iftarReminderEnabled =
-            prefs.getBool(_keyIftarReminderEnabled) ?? true;
-        final iftarMinutes = prefs.getInt(_keyIftarReminderMinutes) ?? 15;
-
-        if (iftarReminderEnabled) {
-          final reminderTime = maghribTime.subtract(
-            Duration(minutes: iftarMinutes),
-          );
-          if (reminderTime.isAfter(now)) {
-            await _scheduleReminderNotification(
-              id: _maghribReminderNotificationId,
-              title: '⏰ تذكير الإفطار',
-              body: 'باقي $iftarMinutes دقيقة على أذان المغرب\nجهز إفطارك!',
-              scheduledTime: reminderTime,
-              payload: 'iftar_reminder',
-            );
-          }
-        }
-      }
-
-      debugPrint('✅ تم جدولة إشعارات اليوم');
+      debugPrint(
+        '✅ تم جدولة $scheduledCount أذان للأيام القادمة (${resolvedBundle.cityName})',
+      );
     } catch (e) {
       debugPrint('❌ خطأ في جدولة الإشعارات: $e');
     }
@@ -247,7 +296,7 @@ class AdhanNotificationService {
       ongoing: false,
       colorized: true,
       color: const Color(0xFF0D5D40),
-      largeIcon: const DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
+      largeIcon: const DrawableResourceAndroidBitmap('@mipmap/launcher_icon'),
     );
 
     const iosDetails = DarwinNotificationDetails(
@@ -263,7 +312,7 @@ class AdhanNotificationService {
       iOS: iosDetails,
     );
 
-    // تحويل الوقت إلى TZDateTime
+    // تحويل الوقت إلى TZDateTime بدقة
     final tzScheduledTime = tz.TZDateTime.from(scheduledTime, tz.local);
 
     await _notifications.zonedSchedule(
@@ -289,7 +338,7 @@ class AdhanNotificationService {
     required DateTime scheduledTime,
     required String payload,
   }) async {
-    const androidDetails = AndroidNotificationDetails(
+    final androidDetails = AndroidNotificationDetails(
       'reminder_channel',
       'تذكيرات رمضان',
       channelDescription: 'تذكيرات ما قبل الأذان',
@@ -297,7 +346,10 @@ class AdhanNotificationService {
       priority: Priority.high,
       playSound: true,
       enableVibration: true,
-      styleInformation: BigTextStyleInformation(''),
+      styleInformation: BigTextStyleInformation(
+        body,
+        contentTitle: title,
+      ),
       category: AndroidNotificationCategory.reminder,
       visibility: NotificationVisibility.public,
     );
@@ -308,7 +360,7 @@ class AdhanNotificationService {
       presentSound: true,
     );
 
-    const details = NotificationDetails(
+    final details = NotificationDetails(
       android: androidDetails,
       iOS: iosDetails,
     );
@@ -426,10 +478,11 @@ class AdhanNotificationService {
     debugPrint('🧪 تم إرسال إشعار الاختبار');
   }
 
-  /// إعادة جدولة الإشعارات (تُستدعى عند فتح التطبيق)
-  static Future<void> rescheduleNotifications() async {
-    await cancelAllNotifications();
-    await scheduleTodayNotifications();
+  /// إعادة جدولة الإشعارات (تُستدعى عند فتح التطبيق أو تحديث موقع GPS)
+  static Future<void> rescheduleNotifications({
+    PrayerLocationBundle? bundle,
+  }) async {
+    await scheduleTodayNotifications(bundle: bundle);
     debugPrint('🔄 تم إعادة جدولة الإشعارات');
   }
 }

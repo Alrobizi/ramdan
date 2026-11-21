@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hijri/hijri_calendar.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:ramdan/screens/force_update_screen.dart';
 import 'package:ramdan/screens/main_layout_screen.dart';
@@ -261,7 +262,7 @@ class _SplashScreenState extends State<SplashScreen>
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    "نسخة عام 1447هـ",
+                    "نسخة عام ${HijriCalendar.now().hYear}هـ",
                     style: GoogleFonts.cairo(
                       fontSize: 12,
                       color: Colors.white38,

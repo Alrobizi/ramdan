@@ -1,12 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:ramdan/services/adhan_notification_service.dart';
 
 class PermissionManager {
-  static final FlutterLocalNotificationsPlugin _notificationsPlugin =
-      FlutterLocalNotificationsPlugin();
-
   /// Requests initial permissions for Location and Notifications (Adhan)
   /// Call this when the app starts (e.g., initState of MainLayout)
   static Future<void> requestInitialPermissions(BuildContext context) async {
@@ -55,44 +52,6 @@ class PermissionManager {
   }
 
   static Future<void> initializeNotifications() async {
-    const AndroidInitializationSettings initializationSettingsAndroid =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
-
-    final DarwinInitializationSettings initializationSettingsDarwin =
-        DarwinInitializationSettings(
-          requestAlertPermission: true,
-          requestBadgePermission: true,
-          requestSoundPermission: true,
-        );
-
-    final InitializationSettings initializationSettings =
-        InitializationSettings(
-          android: initializationSettingsAndroid,
-          iOS: initializationSettingsDarwin,
-        );
-
-    // v17 uses positional argument for initializationSettings
-    await _notificationsPlugin.initialize(
-      initializationSettings,
-      onDidReceiveNotificationResponse: (details) {},
-    );
-
-    // Create Adhan Channel for Android
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      const AndroidNotificationChannel channel = AndroidNotificationChannel(
-        'adhan_channel',
-        'Prayer Times (Adhan)',
-        description: 'Notifications for Adhan times',
-        importance: Importance.max,
-        sound: RawResourceAndroidNotificationSound('adhan'),
-        playSound: true,
-      );
-
-      await _notificationsPlugin
-          .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin
-          >()
-          ?.createNotificationChannel(channel);
-    }
+    await AdhanNotificationService.initialize();
   }
 }

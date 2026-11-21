@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hijri/hijri_calendar.dart';
 
 import 'package:ramdan/services/prayer_times_service.dart';
 
@@ -105,8 +106,9 @@ class _RamadanHomeCardState extends State<RamadanHomeCard>
 
   @override
   Widget build(BuildContext context) {
-    // Current Hijri Date Mock
-    final hijriDate = "١ رمضان ١٤٤٧";
+    HijriCalendar.setLocal('ar');
+    final hijri = HijriCalendar.now();
+    final hijriDate = "${hijri.hDay} ${hijri.longMonthName} ${hijri.hYear}";
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
