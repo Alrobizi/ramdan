@@ -49,6 +49,10 @@
 		<string>يحتاج التطبيق موقعك لتحديد مواقيت الصلاة ومدينتك بدقة</string>
 		<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 		<string>يحتاج التطبيق موقعك لإرسال إشعارات مواقيت الصلاة في الوقت الصحيح لموقعك</string>
+		<key>UIBackgroundModes</key>
+		<array>
+			<string>audio</string>
+		</array>
 		<key>UIStatusBarHidden</key>
 		<false/>
 	</dict>
